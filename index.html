@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Contrats - NATIF BODY</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e40af 0%, #0f172a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af 0%, #0f172a 100%);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 12px 15px;
+        }
+        
+        .btn-back {
+            padding: 10px 20px;
+            background: #e2e8f0;
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .contract-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .signature-pad {
+            border: 2px dashed #1e40af;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+            display: block;
+            background: white;
+            touch-action: none;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .flex {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .party-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            border-left: 4px solid #1e40af;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .article-title {
+            color: #1e40af;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 30px 0 15px;
+            text-transform: uppercase;
+        }
+        
+        .text {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        
+        .payment-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            border-left: 4px solid #1e40af;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+            text-align: center;
+        }
+        
+        .signatures img {
+            max-width: 100%;
+            height: 70px;
+            border: 2px solid #1e40af;
+            border-radius: 8px;
+            padding: 5px;
+            margin-top: 15px;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 CONTRAT SERVICE À LA PERSONNE</h1>
+            <p>E.I. EVRAT - Cours de Sport à Domicile</p>
+        </div>
+        
+        <!-- Liste des contrats -->
+        <div id="listScreen" class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2>📚 Mes Contrats</h2>
+                <button class="btn btn-primary" onclick="showCreate()" style="width: auto;">➕ Nouveau Contrat</button>
+            </div>
+            <div id="contractsList"></div>
+        </div>
+        
+        <!-- Formulaire création -->
+        <div id="createScreen" class="card hidden">
+            <button class="btn-back" onclick="showList()">← Retour</button>
+            <h2>➕ Nouveau Contrat</h2>
+            
+            <h3 style="margin: 30px 0 20px; font-size: 20px;">👤 Informations Client</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nom *</label>
+                    <input type="text" id="clientNom">
+                </div>
+                <div class="form-group">
+                    <label>Prénom *</label>
+                    <input type="text" id="clientPrenom">
+                </div>
+                <div class="form-group">
+                    <label>Adresse *</label>
+                    <input type="text" id="clientAdresse">
+                </div>
+                <div class="form-group">
+                    <label>Code Postal *</label>
+                    <input type="text" id="clientCP">
+                </div>
+                <div class="form-group">
+                    <label>Ville *</label>
+                    <input type="text" id="clientVille">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="clientEmail">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" id="clientTel">
+                </div>
+            </div>
+            
+            <h3 style="margin: 30px 0 20px; font-size: 20px;">💰 Détails Prestation</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Montant/cours (€) *</label>
+                    <input type="number" step="0.01" id="montantCours">
+                </div>
+                <div class="form-group">
+                    <label>Cours/semaine *</label>
+                    <input type="number" step="0.5" id="coursParSemaine">
+                </div>
+                <div class="form-group">
+                    <label>Durée (semaines) *</label>
+                    <input type="number" id="dureeEngagement">
+                </div>
+                <div class="form-group">
+                    <label>Date début *</label>
+                    <input type="date" id="dateDebut">
+                </div>
+            </div>
+            
+            <div id="recapitulatif" style="display: none; background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%); border-left: 4px solid #1e40af; padding: 20px; border-radius: 10px; margin-bottom: 25px; line-height: 1.8;">
+                <h3 style="margin-bottom: 15px; font-size: 18px;">📊 Récapitulatif</h3>
+                <p><strong>Séances totales :</strong> <span id="recapSeances">0</span></p>
+                <p><strong>Montant minimum :</strong> <span id="recapMontant">0.00</span> €</p>
+                <p style="color: #1e40af; font-size: 16px;"><strong>💰 Prélevé :</strong> <span id="recapPreleve">0.00</span> €</p>
+            </div>
+            
+            <button class="btn btn-primary" onclick="createContract()">✨ Créer le Contrat</button>
+        </div>
+        
+        <!-- Écran de signature et contrat -->
+        <div id="viewScreen" class="card hidden">
+            <button class="btn-back" onclick="showList()">← Retour</button>
+            
+            <div class="no-print">
+                <h2>✍️ Signatures Électroniques</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        <h4 style="text-align: center; margin-bottom: 10px;">Signature Prestataire</h4>
+                        <div class="signature-pad">
+                            <canvas id="canvasP"></canvas>
+                        </div>
+                        <button class="btn btn-danger" style="width: 100%;" onclick="clearSignature('P')">🗑️ Effacer</button>
+                    </div>
+                    <div>
+                        <h4 style="text-align: center; margin-bottom: 10px;">Signature Client</h4>
+                        <div class="signature-pad">
+                            <canvas id="canvasC"></canvas>
+                        </div>
+                        <button class="btn btn-danger" style="width: 100%;" onclick="clearSignature('C')">🗑️ Effacer</button>
+                    </div>
+                </div>
+                
+                <div class="flex">
+                    <button class="btn btn-success" onclick="saveContract()">💾 Enregistrer</button>
+                    <button class="btn btn-primary" style="flex: 1;" onclick="downloadPDF()">📄 Télécharger PDF</button>
+                </div>
+            </div>
+            
+            <div id="contractContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let contracts = JSON.parse(localStorage.getItem('contracts_natif') || '[]');
+        let currentContract = null;
+        let sigP = null;
+        let sigC = null;
+        let drawingP = false;
+        let drawingC = false;
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            showList();
+            
+            // Ajouter les listeners pour le calcul automatique
+            const fields = ['montantCours', 'coursParSemaine', 'dureeEngagement'];
+            fields.forEach(field => {
+                const input = document.getElementById(field);
+                input.addEventListener('input', updateRecapitulatif);
+            });
+        });
+        
+        function showList() {
+            document.getElementById('listScreen').classList.remove('hidden');
+            document.getElementById('createScreen').classList.add('hidden');
+            document.getElementById('viewScreen').classList.add('hidden');
+            renderContracts();
+        }
+        
+        function updateRecapitulatif() {
+            const montant = parseFloat(document.getElementById('montantCours').value) || 0;
+            const cours = parseFloat(document.getElementById('coursParSemaine').value) || 0;
+            const duree = parseInt(document.getElementById('dureeEngagement').value) || 0;
+            
+            if (montant > 0 && cours > 0 && duree > 0) {
+                const seances = cours * duree;
+                const montantTotal = (montant * seances).toFixed(2);
+                const preleve = (montantTotal * 0.5).toFixed(2);
+                
+                document.getElementById('recapSeances').textContent = seances;
+                document.getElementById('recapMontant').textContent = montantTotal;
+                document.getElementById('recapPreleve').textContent = preleve;
+                document.getElementById('recapitulatif').style.display = 'block';
+            } else {
+                document.getElementById('recapitulatif').style.display = 'none';
+            }
+        }
+        
+        function showCreate() {
+            document.getElementById('listScreen').classList.add('hidden');
+            document.getElementById('createScreen').classList.remove('hidden');
+            document.getElementById('viewScreen').classList.add('hidden');
+        }
+        
+        function showView(id) {
+            currentContract = contracts.find(c => c.id === id);
+            if (!currentContract) return;
+            
+            document.getElementById('listScreen').classList.add('hidden');
+            document.getElementById('createScreen').classList.add('hidden');
+            document.getElementById('viewScreen').classList.remove('hidden');
+            
+            // Réinitialiser les signatures
+            sigP = currentContract.sigPrestataire || null;
+            sigC = currentContract.sigClient || null;
+            
+            // Attendre le rendu puis initialiser les canvas
+            setTimeout(() => {
+                initCanvas('P');
+                initCanvas('C');
+                
+                // Si signatures existantes, les afficher
+                if (sigP) {
+                    const canvasP = document.getElementById('canvasP');
+                    const ctxP = canvasP.getContext('2d');
+                    const imgP = new Image();
+                    imgP.onload = () => ctxP.drawImage(imgP, 0, 0);
+                    imgP.src = sigP;
+                }
+                if (sigC) {
+                    const canvasC = document.getElementById('canvasC');
+                    const ctxC = canvasC.getContext('2d');
+                    const imgC = new Image();
+                    imgC.onload = () => ctxC.drawImage(imgC, 0, 0);
+                    imgC.src = sigC;
+                }
+            }, 100);
+            
+            renderContract();
+        }
+        
+        function renderContracts() {
+            const list = document.getElementById('contractsList');
+            
+            if (contracts.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 80px; margin-bottom: 20px;">📄</div>
+                        <h3 style="font-size: 24px; margin-bottom: 15px;">Aucun contrat</h3>
+                        <p style="margin-bottom: 30px; color: #64748b;">Créez votre premier contrat</p>
+                        <button class="btn btn-primary" onclick="showCreate()" style="width: auto;">➕ Créer un Contrat</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = '<div class="grid">' + contracts.map(contract => {
+                const seances = parseFloat(contract.coursParSemaine) * parseInt(contract.dureeEngagement);
+                const montant = (parseFloat(contract.montantCours) * seances).toFixed(2);
+                
+                return `
+                    <div class="contract-card">
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 5px;">
+                                ${contract.clientNom} ${contract.clientPrenom}
+                            </h3>
+                            <p style="font-size: 13px; color: #64748b;">
+                                📅 ${new Date(contract.date).toLocaleDateString('fr-FR')}
+                            </p>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 5px;">MONTANT</p>
+                                <p style="font-size: 18px; font-weight: 700; color: #1e40af;">${montant} €</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 11px; color: #64748b; margin-bottom: 5px;">SÉANCES</p>
+                                <p style="font-size: 18px; font-weight: 700;">${seances}</p>
+                            </div>
+                        </div>
+                        
+                        ${contract.signed ? '<div style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; margin-bottom: 15px;">✅ Signé</div>' : ''}
+                        
+                        <div style="display: flex; gap: 10px; padding-top: 15px; border-top: 2px solid #e2e8f0;">
+                            <button onclick="showView('${contract.id}')" class="btn" style="flex: 1; background: #1e40af; padding: 12px;">👁️ Voir</button>
+                            <button onclick="deleteContract('${contract.id}')" class="btn btn-danger">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') + '</div>';
+        }
+        
+        function createContract() {
+            const contract = {
+                id: Date.now().toString(),
+                date: new Date().toISOString(),
+                clientNom: document.getElementById('clientNom').value,
+                clientPrenom: document.getElementById('clientPrenom').value,
+                clientAdresse: document.getElementById('clientAdresse').value,
+                clientCP: document.getElementById('clientCP').value,
+                clientVille: document.getElementById('clientVille').value,
+                clientEmail: document.getElementById('clientEmail').value,
+                clientTel: document.getElementById('clientTel').value,
+                montantCours: document.getElementById('montantCours').value,
+                coursParSemaine: document.getElementById('coursParSemaine').value,
+                dureeEngagement: document.getElementById('dureeEngagement').value,
+                dateDebut: document.getElementById('dateDebut').value,
+                signed: false,
+                sigPrestataire: null,
+                sigClient: null
+            };
+            
+            contracts.unshift(contract);
+            localStorage.setItem('contracts_natif', JSON.stringify(contracts));
+            
+            alert('✅ Contrat créé !');
+            showView(contract.id);
+        }
+        
+        function deleteContract(id) {
+            if (!confirm('Voulez-vous vraiment supprimer ce contrat ?')) return;
+            
+            contracts = contracts.filter(c => c.id !== id);
+            localStorage.setItem('contracts_natif', JSON.stringify(contracts));
+            renderContracts();
+        }
+        
+        function saveContract() {
+            if (!sigP || !sigC) {
+                alert('⚠️ Les deux signatures sont requises !');
+                return;
+            }
+            
+            contracts = contracts.map(c => {
+                if (c.id === currentContract.id) {
+                    return {...c, signed: true, sigPrestataire: sigP, sigClient: sigC};
+                }
+                return c;
+            });
+            
+            localStorage.setItem('contracts_natif', JSON.stringify(contracts));
+            alert('✅ Contrat enregistré avec succès !');
+            showList();
+        }
+        
+        async function downloadPDF() {
+            if (!sigP || !sigC) {
+                alert('⚠️ Veuillez signer le contrat avant de télécharger !');
+                return;
+            }
+            
+            const element = document.getElementById('contractContent');
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff'
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // Dimensions avec marges
+            const margin = 15; // 15mm de marge
+            const imgWidth = 210 - (margin * 2); // A4 width - marges
+            const pageHeight = 297 - (margin * 2); // A4 height - marges
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            let heightLeft = imgHeight;
+            let position = margin;
+            let pageCount = 0;
+            
+            // Première page
+            pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+            pageCount++;
+            
+            // Pages suivantes si nécessaire
+            while (heightLeft >= 0) {
+                pdf.addPage();
+                pageCount++;
+                position = margin - (imgHeight - heightLeft);
+                pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+            
+            const fileName = `Contrat_${currentContract.clientNom}_${currentContract.clientPrenom}_${new Date().toISOString().split('T')[0]}.pdf`;
+            pdf.save(fileName);
+            
+            alert('📄 PDF téléchargé avec succès !');
+        }
+        
+        function renderContract() {
+            const seances = parseFloat(currentContract.coursParSemaine) * parseInt(currentContract.dureeEngagement);
+            const montant = (parseFloat(currentContract.montantCours) * seances).toFixed(2);
+            const avantage = (montant * 0.5).toFixed(2);
+            
+            document.getElementById('contractContent').innerHTML = `
+                <div style="text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 3px solid #1e40af;">
+                    <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 10px;">CONTRAT DE PRESTATION DE SERVICE</h2>
+                    <p style="color: #64748b; font-size: 16px;">Services à la personne - Cours sportifs à domicile</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div class="party-box">
+                        <h4 style="margin-bottom: 10px; font-weight: 700;">LE PRESTATAIRE</h4>
+                        <p><strong>E.I. EVRAT</strong></p>
+                        <p>155 route de Brignais</p>
+                        <p>69230 Saint-Genis-Laval</p>
+                        <p>Tél : 06 27 14 24 53</p>
+                    </div>
+                    <div class="party-box">
+                        <h4 style="margin-bottom: 10px; font-weight: 700;">LE CLIENT</h4>
+                        <p><strong>${currentContract.clientNom.toUpperCase()} ${currentContract.clientPrenom}</strong></p>
+                        <p>${currentContract.clientAdresse}</p>
+                        <p>${currentContract.clientCP} ${currentContract.clientVille}</p>
+                        ${currentContract.clientEmail ? `<p>Email : ${currentContract.clientEmail}</p>` : ''}
+                        ${currentContract.clientTel ? `<p>Tél : ${currentContract.clientTel}</p>` : ''}
+                    </div>
+                </div>
+                
+                <h3 class="article-title">Article 1 - Objet du contrat</h3>
+                <p class="text">Le présent contrat a pour objet la fourniture de prestations de cours sportifs exclusivement à domicile dans le cadre des services à la personne définis par l'article D.7231-1 du Code du travail.</p>
+                <p class="text">Le Client s'engage sur un minimum de <strong>${currentContract.coursParSemaine} séance(s) par semaine</strong>, soit un total minimum de <strong>${seances} séance(s)</strong> de coaching sportif personnalisé dispensées exclusivement au domicile du Client.</p>
+                
+                <h3 class="article-title">Article 2 - Durée et date de début</h3>
+                <p class="text">Le présent contrat prend effet le <strong>${new Date(currentContract.dateDebut + 'T00:00:00').toLocaleDateString('fr-FR')}</strong>.</p>
+                <p class="text">Pour une durée de <strong>${currentContract.dureeEngagement} semaine(s)</strong>.</p>
+                <p class="text">Un délai de prévenance de 24 heures est requis pour toute modification ou annulation.</p>
+                
+                <h3 class="article-title">Article 3 - Tarifs et modalités de paiement</h3>
+                <p class="text">Le tarif unitaire par séance est fixé à <strong>${currentContract.montantCours} €</strong>.</p>
+                <p class="text">Le Client s'engage sur un minimum de <strong>${currentContract.coursParSemaine} séance(s) par semaine</strong> pendant <strong>${currentContract.dureeEngagement} semaine(s)</strong>, soit un minimum de <strong>${seances} séances</strong>. Sur la base de cet engagement minimum, le montant de la prestation s'élèvera au minimum à <strong>${montant} €</strong>.</p>
+                
+                <div class="payment-box">
+                    <p style="margin-bottom: 12px; font-weight: 700;">MODE DE PAIEMENT - AVANCE IMMÉDIATE URSSAF :</p>
+                    <p style="margin-bottom: 10px;">Le paiement s'effectue par prélèvement bancaire automatique mensuel via l'application URSSAF avec le dispositif d'avance immédiate.</p>
+                    <p style="margin-bottom: 10px;">Les séances réalisées au cours d'un mois sont facturées à la fin de ce mois. Le prélèvement intervient automatiquement au début du mois suivant (entre le 1er et le 5 du mois).</p>
+                    <p style="margin-bottom: 10px;">Grâce à l'avance immédiate, le Client ne règle que 50% du montant facturé. Les 50% restants sont pris en charge par l'État via le crédit d'impôt pour les services à la personne (article 199 sexdecies du Code général des impôts).</p>
+                    <p style="font-weight: 700; font-size: 15px;"><strong>Exemple pour l'engagement minimum :</strong></p>
+                    <p>- Montant minimum : ${montant} €</p>
+                    <p style="color: #1e40af; font-weight: 700; font-size: 16px;">- Montant prélevé : ${avantage} € (50%)</p>
+                    <p style="margin-top: 10px; font-size: 14px;">Les séances supplémentaires au-delà du minimum sont facturées selon le même principe (50% à la charge du Client, 50% pris en charge par l'État).</p>
+                </div>
+                
+                <h3 class="article-title">Article 4 - Obligations du Prestataire</h3>
+                <p class="text">Le Prestataire s'engage à :</p>
+                <p class="text">- Dispenser des cours de qualité adaptés aux besoins et au niveau du Client</p>
+                <p class="text">- Respecter les horaires convenus</p>
+                <p class="text">- Établir un programme personnalisé</p>
+                <p class="text">- Assurer la sécurité du Client pendant les séances</p>
+                <p class="text">- Réaliser les séances exclusivement au domicile du Client</p>
+                <p class="text">- Effectuer les déclarations URSSAF nécessaires pour permettre au Client de bénéficier de l'avance immédiate</p>
+                
+                <h3 class="article-title">Article 5 - Obligations du Client</h3>
+                <p class="text">Le Client s'engage à :</p>
+                <p class="text">- Informer le Prestataire de toute contre-indication médicale</p>
+                <p class="text">- Fournir un espace adapté à la pratique sportive à son domicile</p>
+                <p class="text">- Respecter les horaires convenus</p>
+                <p class="text">- Autoriser le prélèvement bancaire automatique mensuel via URSSAF</p>
+                <p class="text">- Prévenir le Prestataire en cas d'annulation au moins 24 heures à l'avance</p>
+                <p class="text">- S'engager sur le nombre minimum de séances hebdomadaires défini dans le contrat</p>
+                
+                <h3 class="article-title">Article 6 - Annulation</h3>
+                <p class="text">Toute séance annulée moins de 24 heures avant l'heure prévue sera due et facturée, sauf cas de force majeure ou présentation d'un certificat médical.</p>
+                <p class="text">En cas de respect du délai de prévenance de 24 heures, la séance pourra être reportée en accord avec le Prestataire.</p>
+                
+                <h3 class="article-title">Article 7 - Engagement et durée du contrat</h3>
+                <p class="text">Le Client s'engage fermement sur la durée totale du contrat stipulée à l'Article 2. Cet engagement est ferme et définitif pour la période convenue.</p>
+                <p class="text">Toutes les séances prévues au contrat (réalisées et à venir) seront facturées, conformément au montant minimum défini à l'Article 3.</p>
+                <p class="text"><strong>Exception - Résiliation pour motif médical :</strong> En cas de problème de santé grave et dûment justifié par un certificat médical empêchant définitivement la poursuite des séances, le contrat pourra être interrompu. Dans ce cas, seules les séances effectivement réalisées avant la survenue du problème de santé seront facturées.</p>
+                
+                <h3 class="article-title">Article 8 - Assurance et responsabilité</h3>
+                <p class="text">Le Prestataire déclare être couvert par une assurance responsabilité civile professionnelle (RC Pro) pour l'exercice de son activité de coach sportif à domicile.</p>
+                <p class="text">Le Client déclare être couvert par une assurance habitation couvrant les activités sportives pratiquées à son domicile.</p>
+                
+                <h3 class="article-title">Article 9 - Protection des données personnelles</h3>
+                <p class="text">Conformément au Règlement Général sur la Protection des Données (RGPD), les données personnelles du Client sont collectées et traitées uniquement dans le cadre de l'exécution du présent contrat. Le Client dispose d'un droit d'accès, de rectification et de suppression de ses données.</p>
+                
+                <h3 class="article-title">Article 10 - Litiges</h3>
+                <p class="text">En cas de litige, les parties s'engagent à rechercher une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents.</p>
+                
+                <div style="margin-top: 50px; text-align: center; padding-top: 30px; border-top: 2px solid #e2e8f0;">
+                    <p style="margin-bottom: 30px; color: #64748b; font-size: 15px;">
+                        Fait à Saint-Genis-Laval, le ${new Date().toLocaleDateString('fr-FR')}
+                    </p>
+                    <p style="margin-bottom: 40px; color: #64748b; font-size: 15px;">
+                        En deux exemplaires originaux
+                    </p>
+                    
+                    <div class="signatures">
+                        <div>
+                            <p style="font-weight: 700; margin-bottom: 10px; font-size: 16px;">Le Prestataire</p>
+                            <p style="font-size: 14px; color: #64748b; margin-bottom: 10px;">E.I. EVRAT</p>
+                            <p style="font-style: italic; color: #1e40af; margin-bottom: 15px; font-weight: 600;">Lu et approuvé</p>
+                            ${sigP ? `<img src="${sigP}" alt="Signature Prestataire">` : ''}
+                        </div>
+                        <div>
+                            <p style="font-weight: 700; margin-bottom: 10px; font-size: 16px;">Le Client</p>
+                            <p style="font-size: 14px; color: #64748b; margin-bottom: 10px;">${currentContract.clientNom.toUpperCase()} ${currentContract.clientPrenom}</p>
+                            <p style="font-style: italic; color: #1e40af; margin-bottom: 15px; font-weight: 600;">Lu et approuvé</p>
+                            ${sigC ? `<img src="${sigC}" alt="Signature Client">` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initCanvas(type) {
+            const canvas = document.getElementById('canvas' + type);
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 150;
+            
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            
+            let drawing = false;
+            
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clientX = e.clientX || e.touches?.[0]?.clientX;
+                const clientY = e.clientY || e.touches?.[0]?.clientY;
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            };
+            
+            const start = (e) => {
+                drawing = true;
+                const {x, y} = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            };
+            
+            const move = (e) => {
+                if (!drawing) return;
+                e.preventDefault();
+                const {x, y} = getPos(e);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            };
+            
+            const stop = () => {
+                if (drawing) {
+                    drawing = false;
+                    if (type === 'P') {
+                        sigP = canvas.toDataURL();
+                    } else {
+                        sigC = canvas.toDataURL();
+                    }
+                }
+            };
+            
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            canvas.addEventListener('mouseup', stop);
+            canvas.addEventListener('mouseleave', stop);
+            canvas.addEventListener('touchstart', start);
+            canvas.addEventListener('touchmove', move);
+            canvas.addEventListener('touchend', stop);
+        }
+        
+        function clearSignature(type) {
+            const canvas = document.getElementById('canvas' + type);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (type === 'P') {
+                sigP = null;
+            } else {
+                sigC = null;
+            }
+        }
+    </script>
+</body>
+</html>
